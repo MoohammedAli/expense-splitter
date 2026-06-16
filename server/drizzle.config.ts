@@ -6,8 +6,8 @@ dotenv.config()
 export default {
   schema: './src/db/schema.ts',
   out: './drizzle',
-  dialect: 'turso',
+  dialect: 'sqlite',
   dbCredentials: {
-    url: `file:${process.env.DB_PATH || './database.db'}`,
+    url: process.env.DB_PATH || './database.db',
   },
 } satisfies Config

@@ -1,9 +1,6 @@
-import { NextFunction, Request, Response } from 'express'
+import { Request, Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
-import dotenv from 'dotenv'
 import { AuthPayload } from './types'
-
-dotenv.config()
 
 export interface AuthRequest extends Request {
   user?: AuthPayload
