@@ -50,7 +50,7 @@ authRouter.post('/login', async (req: AuthRequest, res: Response) => {
     res.status(401).json({ error: result.error.flatten().fieldErrors })
     return
   }
-  const {email, password} = result.data
+  const { email, password } = result.data
   const result2 = await db.select().from(users).where(eq(users.email, email))
   const user = result2[0]
   if (!user) {
