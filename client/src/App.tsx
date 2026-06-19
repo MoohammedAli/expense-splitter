@@ -1,9 +1,14 @@
+import Login from "./pages/Login"
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 
 const App = () => {
   return (
-    <>
-      <h1 className="text-2xl text-red-500">Hello World</h1>
-    </>
+    <BrowserRouter>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/" element={<Navigate to="/login" />} />
+    </Routes>
+    </BrowserRouter>
   )
 }
 export default App
