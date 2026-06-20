@@ -49,8 +49,8 @@ groupsRouter.get('/', async (req: AuthRequest, res: Response) => {
     return
   }
 
-  const userGroups = await db.select().from(groups).where(eq(groups.id, groupIds[0]))
-  res.status(200).json({ userGroups })
+  const userGroups = await db.select().from(groups).where(eq(groups.createdBy, userId))
+  res.status(200).json(userGroups)
 })
 
 groupsRouter.get('/:id', async (req: AuthRequest, res: Response) => {

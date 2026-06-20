@@ -1,4 +1,5 @@
-import { useContext, createContext, useState, ReactNode } from 'react'
+import { useContext, createContext, useState } from 'react'
+import type { ReactNode } from 'react'
 
 interface User {
   id: string,
@@ -18,10 +19,10 @@ export function AuthProvider ({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [token, setToken] = useState<string | null>(localStorage.getItem('token'))
 
-  function login() {
+  function login(user: User, token: string) {
     setUser(user)
     setToken(token)
-    localStorage.setItem('token', token as string)
+    localStorage.setItem('token', token)
   }
 
   function logout() {
