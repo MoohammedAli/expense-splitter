@@ -60,8 +60,8 @@ router.get('/:groupId', async (req: AuthRequest, res: Response) => {
   const groupId = req.params['groupId'] as string
   const groupExpenses = await db.select({
     id: expenses.id,
-    description: expenses.id,
-    amount: expenses.id,
+    description: expenses.description,
+    amount: expenses.amount,
     createdAt: expenses.createdAt,
     paidByEmail: users.email
   }).from(expenses)
