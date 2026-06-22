@@ -17,7 +17,7 @@ interface Expense {
 }
 
 interface Balance {
-  useId: string,
+  userId: string,
   email: string,
   balance: number
 }
@@ -36,7 +36,7 @@ export default function GroupDetail() {
   useEffect(() => {
     fetchGroup()
     fetchExpenses()
-    // fetchBalance()
+    fetchBalances()
   }, [])
 
   async function fetchGroup() {
@@ -57,12 +57,52 @@ export default function GroupDetail() {
   }
 
   async function fetchBalances() {
-    const res = await axios.get(`api/balances/${id}`, {
+    const res = await axios.get(`api/expenses/balances/${id}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
+    setBalances(res.data)
   }
+
+  async function handleAddExpense (e: React.FormEvent) {
+    e.preventDefault();
+    if (!description.trim() || !amount) return
+
+    await axios.post('/api/expenses',
+      { groupId: id,  description, amount: parseFloat(amount)},
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+
+    setDescription('')
+    setAmount('')
+    fetchExpenses()
+    fetchBalances()
+  }
+
   return (
-    <></>
+    <div className='min-h-screen bg-gray-950 text-white px-4 py-12'>
+      <div className='max-w-2xl mx-auto'>
+        <Link to='/dashboard' className='text-gray-500 hover:text-white text-sm mb-4 inline-block'>
+          ← Back
+        </Link>
+
+        <h1 className='text-3xl font-bold mb-2'>{groupName}</h1>
+        <p className='text-gray-500 mb-8 '>{members.length} memebers</p>
+
+        <div className='bg-gray-900 rounded-xl p-6 mb-8'>
+          <h2 className='font-bold mb-4'>balances</h2>
+          <div className='flex flex-col gap-2'>
+            {balances.map(b => (
+              <div key={b.userId} className='flex justify-between'>
+                <span>{b.email}</span>
+                <span className={b.balance >= 0 ? 'text-green-400' : 'text-red-400'}>
+                  {b.balance >= 0 ? '+' : ''}{b.balance.toFixed(2)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   )
 
 }

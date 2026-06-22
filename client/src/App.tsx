@@ -2,6 +2,7 @@ import Login from "./pages/Login"
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import Register from "./pages/Register"
 import Dashboard from "./pages/Dashboard"
+import GroupDetail from "./pages/GroupDetail"
 
 const App = () => {
   return (
@@ -11,6 +12,7 @@ const App = () => {
       <Route path="/register" element={<Register />} />
       <Route path="/" element={<Navigate to="/login" />} />
       <Route path="/dashboard" element={<Dashboard />} />
+      <Route path='/groups/:id' element={<GroupDetail />} />
     </Routes>
     </BrowserRouter>
   )

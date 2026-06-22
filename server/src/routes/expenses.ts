@@ -100,7 +100,7 @@ router.get('/balances/:groupId', async (req: AuthRequest, res: Response) => {
     }
   }
 
-  const result = Promise.all(
+  const result = await Promise.all(
     Object.entries(balances).map(async ([userId, balance]) => {
       const user = await db.select().from(users).where(eq(users.id, userId));
       return {
@@ -110,7 +110,6 @@ router.get('/balances/:groupId', async (req: AuthRequest, res: Response) => {
       }
     })
   )
-
   res.status(200).json(result)
 })
 
