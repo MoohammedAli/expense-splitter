@@ -86,14 +86,14 @@ router.get('/balances/:groupId', async (req: AuthRequest, res: Response) => {
   const groupExpenses = await db
                                 .select()
                                 .from(expenses)
-                                .where(eq(expenses.id, groupId))
+                                .where(eq(expenses.groupId, groupId))
 
   const balances: Record<string, number> = {}
 
   for (const expense of groupExpenses) {
     balances[expense.paidBy] = (balances[expense.paidBy] || 0) + expense.amount
 
-    const splits = await db.select().from(expensesSplits).where(eq(expensesSplits.id, expense.id))
+    const splits = await db.select().from(expensesSplits).where(eq(expensesSplits.expenseId, expense.id))
 
     for (const split of splits) {
       balances[split.userId] = (balances[split.userId] || 0) - split.amount

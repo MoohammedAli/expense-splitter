@@ -12,7 +12,7 @@ interface Expense {
   id: string,
   description: string,
   amount: number,
-  paidBy: string,
+  paidByEmail: string,
   createdAt: string
 }
 
@@ -57,9 +57,10 @@ export default function GroupDetail() {
   }
 
   async function fetchBalances() {
-    const res = await axios.get(`api/expenses/balances/${id}`, {
+    const res = await axios.get(`/api/expenses/balances/${id}`, {
       headers: { Authorization: `Bearer ${token}` }
     })
+    console.log(res.data)
     setBalances(res.data)
   }
 
@@ -100,6 +101,46 @@ export default function GroupDetail() {
               </div>
             ))}
           </div>
+        </div>
+
+        <form onSubmit={handleAddExpense} className='flex gap-2 mb-8'>
+          <input
+            type='text'
+            placeholder='description'
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            className='flex-1 rounded-lg p-3 bg-gray-900 outline-none border border-transparent focus:border-gray-600'
+          />
+
+           <input
+            type='number'
+            placeholder='amount'
+            value={amount}
+            onChange={e => setAmount(e.target.value)}
+            className='w-32 rounded-lg p-3 bg-gray-900 outline-none border border-transparent focus:border-gray-600'
+          />
+
+          <button
+            type='submit'
+            className='bg-gray-900 text-white px-6 rounded-lg font-bold cursor-pointer hover:bg-gray-800 transition-colors'
+          >
+            add
+          </button>
+        </form>
+
+        <div className='flex flex-col gap-2'>
+          {expenses.map(exp => (
+            <div key={exp.id} className='bg-gray-900 rounded-lg p-4 flex justify-between'>
+              <div>
+                <p>{exp.description}</p>
+                <p className='text-gray-500 text-sm'>paid By {exp.paidByEmail}</p>
+              </div>
+            </div>
+          ))}
+
+          {expenses.length === 0 && (
+            <p className='text-gray-500 text-center py-8'>no expenses yet</p>
+          )}
         </div>
       </div>
     </div>
