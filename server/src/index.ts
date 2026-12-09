@@ -4,6 +4,11 @@ import expenseRouter from './routes/expenses'
 import authRouter from './routes/auth'
 import groupsRouter from './routes/groups'
 import cors from 'cors'
+import path from 'path'
+import fs from 'fs'
+import { migrate } from 'drizzle-orm/libsql/migrator'
+import { db } from './db'
+import { seedDemo } from './seed'
 
 dotenv.config()
 
@@ -20,11 +25,30 @@ app.use('/api/auth', authRouter)
 app.use('/api/groups/', groupsRouter)
 app.use('/api/expenses/', expenseRouter)
 
+// In production, the same server also serves the built React app,
+// so the whole project runs as one service on one URL.
+const clientDist = path.join(__dirname, '../../client/dist')
+if (fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist))
+  app.get(/^(?!\/api\/).*/, (req, res) => res.sendFile(path.join(clientDist, 'index.html')))
+}
+
 app.use((req, res) => res.status(404).json({ error: 'route not found' }))
 
 // Only start listening when run directly, so tests can import the app.
 if (require.main === module) {
-  app.listen(PORT, () => console.log(`listening on http://localhost:${PORT}`))
+  const start = async () => {
+    // Apply any pending migrations, so the database schema is always up to date.
+    await migrate(db, { migrationsFolder: path.join(__dirname, '../drizzle') })
+    if (process.env.SEED_DEMO === 'true') {
+      await seedDemo()
+    }
+    app.listen(PORT, () => console.log(`listening on http://localhost:${PORT}`))
+  }
+  start().catch((err) => {
+    console.error('failed to start server', err)
+    process.exit(1)
+  })
 }
 
 export default app
