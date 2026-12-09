@@ -1,0 +1,23 @@
+# Render Blueprint: one free web service that builds the React client and serves it from Express.
+# The database is hosted on Turso; set DATABASE_URL and DATABASE_AUTH_TOKEN in the Render dashboard.
+services:
+  - type: web
+    name: expense-splitter
+    runtime: node
+    plan: free
+    buildCommand: >-
+      npm install -g pnpm@10.32.1 &&
+      cd client && pnpm install --frozen-lockfile && pnpm build &&
+      cd ../server && pnpm install --frozen-lockfile && pnpm build
+    startCommand: cd server && pnpm start
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: SEED_DEMO
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_AUTH_TOKEN
+        sync: false

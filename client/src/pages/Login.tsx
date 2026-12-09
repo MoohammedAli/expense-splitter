@@ -60,6 +60,14 @@ export default function Login() {
         <p className="text-sm text-center text-gray-500 mt-6">
           don't have an account? <Link to='/register' className="text-white underline">register</Link>
         </p>
+
+        <button
+          type="button"
+          onClick={() => { setEmail('demo@example.com'); setPassword('demo1234') }}
+          className="w-full text-sm text-center text-gray-500 hover:text-white mt-2 cursor-pointer"
+        >
+          just looking? fill in the demo account
+        </button>
       </div>
     </div>
   )

@@ -48,27 +48,27 @@ router.post('/', async (req: AuthRequest, res: Response) => {
 
   const expenseId = nanoid()
 
-  // One transaction, so an expense is never saved without its splits.
-  db.transaction((tx) => {
-    tx.insert(expenses).values({
-      id: expenseId,
-      groupId,
-      paidBy,
-      description,
-      amountCents,
-      createdAt: new Date().toISOString()
-    }).run()
-
-    members.forEach((member, index) => {
-      tx.insert(expensesSplits).values({
-        id: nanoid(),
-        expenseId,
-        userId: member.userId,
-        amountCents: baseShare + (index < leftoverCents ? 1 : 0),
-        settled: member.userId === paidBy
-      }).run()
-    })
+  // One atomic batch, so an expense is never saved without its splits.
+  const insertExpense = db.insert(expenses).values({
+    id: expenseId,
+    groupId,
+    paidBy,
+    description,
+    amountCents,
+    createdAt: new Date().toISOString()
   })
+
+  const insertSplits = members.map((member, index) =>
+    db.insert(expensesSplits).values({
+      id: nanoid(),
+      expenseId,
+      userId: member.userId,
+      amountCents: baseShare + (index < leftoverCents ? 1 : 0),
+      settled: member.userId === paidBy
+    })
+  )
+
+  await db.batch([insertExpense, ...insertSplits])
 
   res.status(201).json({ id: expenseId, description, amount: fromCents(amountCents), splitAmount: fromCents(baseShare) })
 })

@@ -2,6 +2,10 @@
 
 A full stack expense splitting app built with React, TypeScript, Node.js, Express, and SQLite. Create groups, add expenses, and automatically calculate who owes whom.
 
+**Live demo:** _coming soon_ — log in with `demo@example.com` / `demo1234`
+
+![Group page with balances and expenses](docs/group.png)
+
 ## Tech Stack
 
 **Frontend**
@@ -16,7 +20,7 @@ A full stack expense splitting app built with React, TypeScript, Node.js, Expres
 - Node.js
 - TypeScript
 - Express 5
-- SQLite
+- SQLite (local file in development, [Turso](https://turso.tech) in production)
 - Drizzle ORM
 - bcrypt
 - jsonwebtoken
@@ -73,20 +77,15 @@ pnpm install
 cp .env.example .env
 ```
 
-Fill in `.env`:
+Fill in `.env` (see `.env.example` for every option):
 ```
 PORT=3000
 JWT_SECRET_KEY=your_long_random_secret_here
-DB_PATH=./database.db
-CLIENT_ORIGIN=http://localhost:5173
+DATABASE_URL=file:./database.db
+SEED_DEMO=true
 ```
 
-The server refuses to start if `JWT_SECRET_KEY` is missing.
-
-Create the database:
-```bash
-pnpm db:push
-```
+The server refuses to start if `JWT_SECRET_KEY` is missing. Database migrations run automatically on startup, and `SEED_DEMO=true` creates a demo account (`demo@example.com` / `demo1234`) with a sample group.
 
 Start the server:
 ```bash
@@ -111,6 +110,20 @@ pnpm test
 ```
 
 The tests run against a fresh in-memory SQLite database. They cover login behaviour, adding members, the membership checks on every group and expense route, exact cent splitting, and settling.
+
+## Deployment
+
+The app deploys as **one free Render web service**: the build compiles the React client, and Express serves it alongside the API, so there is one URL and no CORS setup. The database is a free [Turso](https://turso.tech) database (hosted SQLite), because free Render services lose local files on every restart.
+
+1. Create a Turso database and copy its URL (`libsql://...`) and an auth token.
+2. In Render, create a new **Blueprint** from this repo. It reads `render.yaml`.
+3. Set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` when Render asks for them. `JWT_SECRET_KEY` is generated automatically.
+
+Free Render services sleep when idle, so the first request after a while can take up to a minute.
+
+### Changing the schema
+
+Edit `server/src/db/schema.ts`, then run `pnpm db:generate` in `server/` to create a new migration. It is applied automatically the next time the server starts.
 
 ## How It Works
 

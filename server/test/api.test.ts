@@ -2,9 +2,10 @@ import './setup'
 import { test, before } from 'node:test'
 import assert from 'node:assert/strict'
 import request from 'supertest'
-import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
+import { migrate } from 'drizzle-orm/libsql/migrator'
 import { db } from '../src/db'
 import app from '../src/index'
+import { seedDemo, DEMO_EMAIL, DEMO_PASSWORD } from '../src/seed'
 
 async function registerAndLogin(email: string) {
   await request(app).post('/api/auth/register').send({ email, password: 'password123' })
@@ -20,7 +21,7 @@ let eveToken: string
 let groupId: string
 
 before(async () => {
-  migrate(db, { migrationsFolder: './drizzle' })
+  await migrate(db, { migrationsFolder: './drizzle' })
   aliceToken = await registerAndLogin('alice@example.com')
   bobToken = await registerAndLogin('bob@example.com')
   eveToken = await registerAndLogin('eve@example.com')
@@ -118,6 +119,22 @@ test('three-way split of 10.00 adds up to exactly 10.00', async () => {
   assert.ok(othersCents === 667 || othersCents === 666)
 
   const balances = await request(app).get(`/api/expenses/balances/${groupId}`).set(auth(bobToken))
+  const totalCents = balances.body.reduce((sum: number, b: { balance: number }) => sum + Math.round(b.balance * 100), 0)
+  assert.equal(totalCents, 0)
+})
+
+test('demo seed runs once and gives a working account', async () => {
+  await seedDemo()
+  await seedDemo() // second run must be a no-op
+
+  const login = await request(app).post('/api/auth/login').send({ email: DEMO_EMAIL, password: DEMO_PASSWORD })
+  assert.equal(login.status, 200)
+
+  const groups = await request(app).get('/api/groups').set(auth(login.body.token))
+  assert.equal(groups.body.length, 1)
+
+  const balances = await request(app).get(`/api/expenses/balances/${groups.body[0].id}`).set(auth(login.body.token))
+  assert.equal(balances.body.length, 3)
   const totalCents = balances.body.reduce((sum: number, b: { balance: number }) => sum + Math.round(b.balance * 100), 0)
   assert.equal(totalCents, 0)
 })

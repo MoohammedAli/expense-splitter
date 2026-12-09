@@ -1,10 +1,14 @@
-import Database from 'better-sqlite3'
-import { drizzle } from 'drizzle-orm/better-sqlite3'
+import { createClient } from '@libsql/client'
+import { drizzle } from 'drizzle-orm/libsql'
 import * as schema from './schema'
 import dotenv from 'dotenv'
 
 dotenv.config()
 
-const sqlite = new Database(process.env.DB_PATH || './database.db')
+// Locally this is a SQLite file; in production it points at a hosted Turso database.
+const client = createClient({
+  url: process.env.DATABASE_URL || 'file:./database.db',
+  authToken: process.env.DATABASE_AUTH_TOKEN,
+})
 
-export const db = drizzle(sqlite, { schema })
+export const db = drizzle(client, { schema })
