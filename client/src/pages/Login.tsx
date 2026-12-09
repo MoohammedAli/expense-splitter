@@ -19,8 +19,10 @@ export default function Login() {
       login(res.data.user, res.data.token)
       navigate('/dashboard')
 
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'login failed')
+    } catch (err) {
+      // Validation errors come back as an object of field errors, so only show string messages directly.
+      const message = axios.isAxiosError(err) ? err.response?.data?.error : null
+      setError(typeof message === 'string' ? message : 'login failed: check your email and password (min 6 characters)')
     }
   }
 

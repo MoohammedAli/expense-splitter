@@ -1,6 +1,9 @@
 import { Request, Response, NextFunction } from 'express'
 import jwt from 'jsonwebtoken'
 import { AuthPayload } from './types'
+import { and, eq } from 'drizzle-orm'
+import { db } from './db'
+import { groupMembers } from './db/schema'
 
 export interface AuthRequest extends Request {
   user?: AuthPayload
@@ -21,4 +24,12 @@ export const authMiddlware = (req: AuthRequest, res: Response, next: NextFunctio
   } catch {
     res.status(401).json({ error: 'invalid or expired token' })
   }
+}
+
+export const isGroupMember = async (groupId: string, userId: string): Promise<boolean> => {
+  const membership = await db
+    .select()
+    .from(groupMembers)
+    .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
+  return membership.length > 0
 }

@@ -15,8 +15,10 @@ export default function Register() {
     try {
       await axios.post('/api/auth/register', { email, password })
       navigate('/login')
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'register failed')
+    } catch (err) {
+      // Validation errors come back as an object of field errors, so only show string messages directly.
+      const message = axios.isAxiosError(err) ? err.response?.data?.error : null
+      setError(typeof message === 'string' ? message : 'register failed: check your email and password (min 6 characters)')
     }
   }
   return (
