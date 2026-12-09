@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install -g pnpm@10.32.1 && cd client && pnpm install --frozen-lockfile && cd ../server && pnpm install --frozen-lockfile",
+  "buildCommand": "cd server && pnpm build && pnpm db:setup && cd ../client && pnpm build",
+  "outputDirectory": "client/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "server/dist/**"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

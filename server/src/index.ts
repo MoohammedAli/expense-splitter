@@ -6,9 +6,7 @@ import groupsRouter from './routes/groups'
 import cors from 'cors'
 import path from 'path'
 import fs from 'fs'
-import { migrate } from 'drizzle-orm/libsql/migrator'
-import { db } from './db'
-import { seedDemo } from './seed'
+import { setupDatabase } from './setup'
 
 dotenv.config()
 
@@ -38,11 +36,8 @@ app.use((req, res) => res.status(404).json({ error: 'route not found' }))
 // Only start listening when run directly, so tests can import the app.
 if (require.main === module) {
   const start = async () => {
-    // Apply any pending migrations, so the database schema is always up to date.
-    await migrate(db, { migrationsFolder: path.join(__dirname, '../drizzle') })
-    if (process.env.SEED_DEMO === 'true') {
-      await seedDemo()
-    }
+    // Apply any pending migrations (and the demo seed), so the database is always up to date.
+    await setupDatabase()
     app.listen(PORT, () => console.log(`listening on http://localhost:${PORT}`))
   }
   start().catch((err) => {

@@ -113,13 +113,24 @@ The tests run against a fresh in-memory SQLite database. They cover login behavi
 
 ## Deployment
 
-The app deploys as **one free Render web service**: the build compiles the React client, and Express serves it alongside the API, so there is one URL and no CORS setup. The database is a free [Turso](https://turso.tech) database (hosted SQLite), because free Render services lose local files on every restart.
+The app deploys for free on **Vercel**, with the database on **[Turso](https://turso.tech)** (hosted SQLite):
+
+- The React client is built and served as static files.
+- The Express API runs as one serverless function (`api/index.js`), and `vercel.json` routes every `/api/*` request to it.
+- Migrations and the demo seed run once per deploy, during the build (`pnpm db:setup`).
+
+Steps:
 
 1. Create a Turso database and copy its URL (`libsql://...`) and an auth token.
-2. In Render, create a new **Blueprint** from this repo. It reads `render.yaml`.
-3. Set `DATABASE_URL` and `DATABASE_AUTH_TOKEN` when Render asks for them. `JWT_SECRET_KEY` is generated automatically.
+2. On Vercel, import this repo. Leave the framework preset as **Other**; `vercel.json` sets the commands.
+3. Add these environment variables before deploying:
 
-Free Render services sleep when idle, so the first request after a while can take up to a minute.
+| Key | Value |
+|---|---|
+| `DATABASE_URL` | Turso database URL |
+| `DATABASE_AUTH_TOKEN` | Turso auth token |
+| `JWT_SECRET_KEY` | a long random string |
+| `SEED_DEMO` | `true` |
 
 ### Changing the schema
 
