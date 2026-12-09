@@ -15,12 +15,13 @@ A full stack expense splitting app built with React, TypeScript, Node.js, Expres
 **Backend**
 - Node.js
 - TypeScript
-- Express 4
+- Express 5
 - SQLite
 - Drizzle ORM
 - bcrypt
 - jsonwebtoken
 - zod
+- node:test + supertest (integration tests)
 
 ## Project Structure
 ```
@@ -46,10 +47,12 @@ expense-splitter/
 
 │   │   ├── routes/         # auth, groups, expenses
 
-│   │   ├── middleware.ts   # JWT auth middleware
+│   │   ├── middleware.ts   # JWT auth middleware + group membership check
 
 │   │   └── index.ts        # Express app setup
 
+│   ├── drizzle/            # SQL migrations
+│   ├── test/               # API integration tests
 │   └── drizzle.config.ts
 
 └── .gitignore
@@ -73,9 +76,12 @@ cp .env.example .env
 Fill in `.env`:
 ```
 PORT=3000
-JWT_SECRET=your_long_random_secret_here
+JWT_SECRET_KEY=your_long_random_secret_here
 DB_PATH=./database.db
+CLIENT_ORIGIN=http://localhost:5173
 ```
+
+The server refuses to start if `JWT_SECRET_KEY` is missing.
 
 Create the database:
 ```bash
@@ -97,13 +103,23 @@ pnpm dev
 
 Visit `http://localhost:5173`
 
+### Running the tests
+
+```bash
+cd server
+pnpm test
+```
+
+The tests run against a fresh in-memory SQLite database. They cover login behaviour, adding members, the membership checks on every group and expense route, exact cent splitting, and settling.
+
 ## How It Works
 
 1. Register an account and log in
 2. Create a group and it automatically adds you as a member
-3. Add expenses to the group — the amount is split equally among all members
-4. View live balances showing who owes whom
-5. Mark individual shares as settled once paid back
+3. Add other registered users to the group by email
+4. Add expenses to the group — the amount is split equally among all members, in exact cents
+5. View live balances showing who owes whom
+6. When someone pays you back, mark their share as settled (only the person who paid can do this)
 
 ## API Endpoints
 
@@ -119,23 +135,32 @@ Visit `http://localhost:5173`
 |--------|-------|-------------|
 | POST | `/api/groups` | Create a group (protected) |
 | GET | `/api/groups` | List your groups (protected) |
-| GET | `/api/groups/:id` | Get a group with members (protected) |
+| GET | `/api/groups/:id` | Get a group with members (members only) |
+| POST | `/api/groups/:id/members` | Add a registered user by email (members only) |
 
 ### Expenses
 | Method | Route | Description |
 |--------|-------|-------------|
-| POST | `/api/expenses` | Add an expense, auto-split (protected) |
-| GET | `/api/expenses/:groupId` | List expenses for a group (protected) |
-| PATCH | `/api/expenses/settle/:splitId` | Mark a split as settled (protected) |
-| GET | `/api/expenses/balances/:groupId` | Get balances for a group (protected) |
+| POST | `/api/expenses` | Add an expense, auto-split (members only) |
+| GET | `/api/expenses/:groupId` | List expenses with their splits (members only) |
+| PATCH | `/api/expenses/settle/:splitId` | Mark a split as settled (only the payer) |
+| GET | `/api/expenses/balances/:groupId` | Get balances for a group (members only) |
 
 ## Database Schema
 
-Five tables: `users`, `groups`, `group_members`, `expenses`, `expense_splits`. Foreign keys link them — see `server/src/db/schema.ts` for the full definitions.
+Five tables: `users`, `groups`, `group_members`, `expenses`, `expenses_split`. Foreign keys link them — see `server/src/db/schema.ts` for the full definitions.
+
+## Design Decisions
+
+- **Money is stored as integer cents.** Floating-point numbers can't represent values like 0.1 exactly, so amounts are converted to cents on the way in and back to currency units on the way out.
+- **Splits always add up exactly.** An amount that doesn't divide evenly (10.00 between 3 people) gives the leftover cents to the first members, so the shares are 3.34 + 3.33 + 3.33.
+- **An expense and its splits are saved in one transaction**, so the database never holds an expense without its splits.
+- **Authorization is checked per group.** Being logged in isn't enough: every group and expense route checks that you are a member of that group, and only the person who paid can mark a share as settled.
 
 ## Security Notes
 
 - Passwords are hashed with bcrypt (10 salt rounds)
 - JWT tokens expire after 1 hour
-- All group and expense routes require a valid token
-- Error messages never reveal whether an email exists in the system
+- All group and expense routes require a valid token **and** membership of the group (non-members get `403`)
+- Login returns the same error for an unknown email and a wrong password, so it never reveals whether an email exists
+- Validation errors return `400` with field-level messages

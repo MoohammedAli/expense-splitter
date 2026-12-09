@@ -22,7 +22,6 @@ export default function Dashboard() {
     const res = await axios.get('/api/groups', {
       headers: { Authorization: `Bearer ${token}` },
     })
-    console.log('groups response', res.data)
     setGroups(res.data)
   }
 
