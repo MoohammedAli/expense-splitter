@@ -2,7 +2,7 @@
 
 A full stack expense splitting app built with React, TypeScript, Node.js, Express, and SQLite. Create groups, add expenses, and automatically calculate who owes whom.
 
-**Live demo:** _coming soon_ — log in with `demo@example.com` / `demo1234`
+**Live demo:** https://expense-splitter-omega-woad.vercel.app — click "fill in the demo account" on the login page (`demo@example.com` / `demo1234`). The first request after a quiet period can take a few seconds while the server wakes up.
 
 ![Group page with balances and expenses](docs/group.png)
 
